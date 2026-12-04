@@ -47,12 +47,33 @@ public class PostService {
         List<Post> pagination = postMapper.pagination(offset,limit +1 );
         boolean hasNext = pagination.size() > limit;
 
-        PostPaginationResponseDTO postPaginationResponseDTO =
-            new PostPaginationResponseDTO(pagination,page,hasNext);
+        // PostPaginationResponseDTO postPaginationResponseDTO =
+        //     new PostPaginationResponseDTO(pagination,page,hasNext); 'pagination' 여기가 이제 빨간줄이 생김
+        //이제 이걸 다른 재가공을 하기위해 지운거임..
 
         // return String.format("서비스:%d", page);
         // return postPaginationResponseDTO; // 이렇게 하면 리턴 값이 안맞음 왜냐 우리가 스트링을 햇기 때문임!
-            return postPaginationResponseDTO;// public PostPaginationResponseDTO 로변경함
+          //  return postPaginationResponseDTO;// public PostPaginationResponseDTO 로변경함 이것도 이제 지우면저 주석처리
+
+        // img와 id객체만 잇는 메서드를 부르기위한 메서드
+        // pagination.subList(0,pagination.size()<limit ? pagination.size() : limit); 을 형태를 바꿀꺼임
+
+        //List.subList(fromIndex, toIndex) : 해당 리스트의 fromIndex부터 toIndex 앞까지 잘라서 반환하는 메소드
+        // 만약 없는 인덱스를 전달하면 예외가 발생함
+        // 마지막 페이지 일 경우에는 subList()를 하지않고,DB 조회 결과를 그대로 사용.
+        return PostPaginationResponseDTO.from(
+            hasNext ? pagination.subList(0, limit) : pagination
+            ,page
+            ,hasNext);//pagination현재 7개 가지고잇을때
+        //pagination.subList(0,limit) 추가함 현재는 마지막페이지를 확인하면 에러가 나오는걸 확인할수있다
+        // 인데스 3장 이없어서 IndexOut에러가가 나옴
+        // pagination.subList(0,pagination.size()<limit ? pagination.size() : limit); 을추가함
+        //hasNext ? pagination.subList(0, limit) : pagination 변경하고 +return PostPaginationResponseDTO.from(pagination.subList(0,limit),page,hasNext)
+        //를 합침.. 그래서 현재 return PostPaginationResponseDTO.from(...)로 나옴
+        // 잉 이거 버그로 인해서 저렇게 바꾼거에 반드시 수정해야하는거 알겟는데 잘 모르겟음
+
+
+
     }
 }
 

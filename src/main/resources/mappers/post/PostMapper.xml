@@ -21,6 +21,8 @@
             id
             ,image
         FROM posts
+        WHERE
+            deleted_at IS NULL
         ORDER BY created_at DESC, id DESC
         LIMIT #{offset},#{limit}
         <!-- 현업 레벨에서는 성능 저하가 생길수잇음 그래서 컬럼의 숫자에 따라서 select할때 성능이슈터짐 -->
