@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.meerkatgram.v1.domain.post.mapper.PostMapper">
+    <resultMap
+         id="postResultMap"
+         type="com.meerkatgram.v1.domain.post.entity.Post"
+         autoMapping="true">
+    <!-- id : postResultMap 인 이유는 식별을 위해post 라고 하고 무슨역할인지ResultMap -->
+    <!-- autoMapping 자동으로 맵핑 해줌! -->
+
+        <!--  PK는 id로 설정  -->
+        <id property="id" column="id" />
+    </resultMap>
+
+    <!-- 파람 연결 -->
+    <select id="pagination" resultMap="postResultMap">
+    <!-- select id : PostMapper안에 있는 파람과 연결할때 추상메소드 (pagination) 명으로 맞춰주면됨! -->
+    <!--내가 이쿼리의 결과를 postResultMap 맵핑해서 결과를 가져올거에요 라고함-->
+        SELECT
+            id
+            ,image
+        FROM posts
+        WHERE
+            deleted_at IS NULL
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset},#{limit}
+        <!-- 현업 레벨에서는 성능 저하가 생길수잇음 그래서 컬럼의 숫자에 따라서 select할때 성능이슈터짐 -->
+    </select>
+</mapper>
