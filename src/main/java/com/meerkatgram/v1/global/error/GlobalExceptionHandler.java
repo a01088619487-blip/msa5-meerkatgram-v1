@@ -9,6 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MultipartException;
 
 @Slf4j
@@ -28,13 +29,14 @@ public class GlobalExceptionHandler {
         HttpMessageNotReadableException.class,//RequestBody가 없거나 JSON형식이 잘못되어있을 때 사용
         //리퀘스트 바디가 없는경우.
         MultipartException.class,// 형식이 잘못된 multipart 요청에서 사용
-        org.apache.tomcat.util.http.InvalidParameterException.class// 인코딩이 깨졋거나 or 파라미터의 개수 초과
+        org.apache.tomcat.util.http.InvalidParameterException.class,// 인코딩이 깨졋거나 or 파라미터의 개수 초과
         //InvalidParameterException 는 패키지경로까지 적은이유가 무엇?:  기본적으로 import에서 제외가 됨
         //동명의 InvalidParameterException 가있기 때문에 import를 주게되면
         // 다른 InvalidParameterException 사용할수가없기때문에 패키지명까지 직접 적어서 경로를 잡아주는게 좋다
         //.class를 붙이는 이유가 언어테이션은  우리가 객체에서 바로 보낼수 없기 때문이라고.. 같은형태인지 아닌지 알아야지 핸들러를 실행시킬수있다.
         // 이번엔 데이터타입만 보내는게 아니라서..객체의 리터널을 전달해주는건데 객체의 형태의 자체만 전달함(틀!) 인스턴스를 전달할수없기때문에,.,..??
         //아무튼 ExceptionHandler 를 쓸대 class을 써야한다는건가?>
+        MethodArgumentTypeMismatchException.class // 컨트롤러 메소드의 파라미터에 전달된 값이 기대하는 타입으로 변환되지 못할 경우 (예: /api/posts/a -> Long id 에 문자 "a")
     })
     //하나로 뭉쳐서 할꺼라고함..? 이걸 아래에 ..?
 
