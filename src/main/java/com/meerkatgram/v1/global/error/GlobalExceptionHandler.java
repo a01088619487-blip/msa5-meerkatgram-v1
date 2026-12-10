@@ -1,6 +1,7 @@
 package com.meerkatgram.v1.global.error;
 
 import com.meerkatgram.v1.global.error.constant.CustomErrorCode;
+import com.meerkatgram.v1.global.error.custom.BusinessException;
 import com.meerkatgram.v1.global.response.GlobalResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,27 @@ import org.springframework.web.multipart.MultipartException;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    /**
+     * Meerkatgram 커스텀 예외처리
+     * @param  e BusinessException
+     * @return  응답
+     */
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<GlobalResponseDTO<Void>> handle(BusinessException e ){
+        //서버의 문제 (5XX=is5xxServerError)는 운영 설정의 로그에 남겨야한다
+        if (e.getCustomErrorCode().getHttpStatus().is5xxServerError()) {// true : getHttpStatus / false: is5xxServerError
+            log.error(e.getMessage(), e);
+        }else {
+            log.debug(e.getMessage(),e);
+        }// 왜 debug를 쓴이유 디버그이상이 잇을경우에 찍겟다 라는 말 어플리케이션.야물에 디버그가 잇음
+
+        return ResponseEntity
+            .status(e.getCustomErrorCode().getHttpStatus())
+            .body(GlobalResponseDTO.error(e.getCustomErrorCode()));
+
+    }
+
 
     // --------------------------------
     // 유효성 관련 핸들링
@@ -50,5 +72,16 @@ public class GlobalExceptionHandler {
             .status(CustomErrorCode.INVALID_PARAMETER_ERROR.getHttpStatus())
             // CustomErrorCode  E21에서 마우스를 올릴때   정보 '400Bad Request' 가 나오는걸 알수잇음
             .body(GlobalResponseDTO.error(CustomErrorCode.INVALID_PARAMETER_ERROR));//response.GlobalResponseDTO를 사용할거임
+    }
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<GlobalResponseDTO<Void>> otherHandle(Exception e){
+        log.error(e.getMessage(),e);
+
+        return ResponseEntity
+            .status(CustomErrorCode.SYSTEM_ERROR.getHttpStatus())
+            .body(GlobalResponseDTO.error(CustomErrorCode.SYSTEM_ERROR));
+
     }
 }
